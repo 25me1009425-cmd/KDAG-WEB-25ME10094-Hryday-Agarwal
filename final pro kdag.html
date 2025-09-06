@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+<head>
+            <style>/* Reset */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: Arial, sans-serif;
+  background: #0b0b0b;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+/* Particles */
+#particles-js {
+  position: fixed;
+  inset: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: auto;
+  background: transparent;
+}
+
+/* Navbar */
+.navbar {
+  position: sticky; top: 0;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.9rem 1.2rem;
+  background: rgba(8,8,8,0.6);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  z-index: 1000;
+}
+.nav-left { display: flex; align-items: center; gap: 0.6rem; }
+.logo { width: 42px; }
+.brand { font-weight: 700; font-size: 1rem; }
+.nav-links { list-style: none; display: flex; gap: 18px; }
+.nav-links a { color: #fff; text-decoration: none; font-weight: bold; transition: 0.3s; }
+.nav-links a.active, .nav-links a:hover { color: red; }
+
+/* Heading */
+.quiz-header {
+  text-align: center;
+  margin-top: 24px;
+  margin-bottom: 32px;
+  z-index: 2;
+  position: relative;
+}
+.quiz-header h1 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #fff;
+  text-transform: uppercase;
+  text-shadow: 0 0 12px rgba(255,59,59,0.7), 0 0 24px rgba(255,59,59,0.4);
+}
+
+/* Quiz container */
+.quiz-container {
+  margin: 0 auto 48px;
+  width: clamp(320px, 85%, 1100px);
+  padding: 0 16px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Cards */
+.card {
+  background: linear-gradient(180deg, #000, #1e1e1e);
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 36px;
+  position: relative;
+  box-shadow: 
+    0 0 25px rgba(255, 59, 59, 0.2),
+    0 0 60px rgba(255, 59, 59, 0.08);
+  border: 1px solid rgba(255,255,255,0.05);
+
+  opacity: 0;
+  transform: translateY(36px);
+  transition: all 0.6s ease;
+}
+.card.show { opacity: 1; transform: translateY(0); }
+
+/* Animated border */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  padding: 3px;
+  background: linear-gradient(90deg,#ff3b3b, #8b0b0b, #ff3b3b);
+  background-size: 200% 100%;
+  animation: borderShift 6s linear infinite;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+}
+@keyframes borderShift { 
+  0% { background-position: 0% 50% }
+  100% { background-position: 200% 50% }
+}
+
+/* Hover glow */
+.card:hover {
+  box-shadow: 
+    0 0 35px rgba(255,59,59,0.5),
+    0 0 80px rgba(255,59,59,0.25),
+    0 0 120px rgba(255,59,59,0.15);
+  transform: translateY(-4px);
+}
+
+/* Text */
+.card h3 { margin-bottom: 1rem; }
+label { display: block; margin: 0.5rem 0; cursor: pointer; }
+
+/* Submit button */
+#submit-btn {
+  background: linear-gradient(180deg,#ff4747,#c82424);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+#submit-btn:hover {
+  box-shadow: 
+    0 0 20px rgba(255,59,59,0.6),
+    0 0 40px rgba(255,59,59,0.3);
+  transform: scale(1.05);
+}
+
+/* Result */
+.result {
+  display: none;
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: rgba(20,20,20,0.8);
+  border-radius: 10px;
+}
+
+</style>
+        </head>
+        <body>
+            
+
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KDAG Quiz</title>
+
+  <!-- stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- particles.js library -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+
+
+  <!-- particles canvas -->
+  <div id="particles-js"><canvas class="particles-js-canvas-el" width="938" height="410" style="width: 100%; height: 100%;"></canvas></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <img src="logo.png" alt="KDAG logo" class="logo">
+      <div class="brand">Kharagpur Data Analytics Group</div>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#">Home</a></li>
+      <li><a href="#">Blog</a></li>
+      <li><a href="#">Resources</a></li>
+      <li><a href="#" class="active">Quiz</a></li>
+    </ul>
+  </nav>
+
+  <!-- Heading -->
+  <header class="quiz-header">
+    <h1>KDAG Quiz</h1>
+  </header>
+
+  <!-- Quiz -->
+  <main class="quiz-container" id="quiz-section">
+    <form id="quiz-form" novalidate="">
+      <section class="card show">
+        <h3>1. What does KDAG stand for?</h3>
+        <label><input type="radio" name="q1" value="a"> Kolkata Data Analysis Group</label>
+        <label><input type="radio" name="q1" value="b"> Kharagpur Data Analytics Group</label>
+        <label><input type="radio" name="q1" value="c"> Knowledge Discovery and Graphs</label>
+      </section>
+
+      <section class="card">
+        <h3>2. Where is KDAG based?</h3>
+        <label><input type="radio" name="q2" value="a"> IIT Kharagpur</label>
+        <label><input type="radio" name="q2" value="b"> IIT Bombay</label>
+        <label><input type="radio" name="q2" value="c"> IISc Bangalore</label>
+      </section>
+
+      <section class="card">
+        <h3>3. Which domain does KDAG primarily work in?</h3>
+        <label><input type="radio" name="q3" value="a"> Web Development</label>
+        <label><input type="radio" name="q3" value="b"> Data Science and Analytics</label>
+        <label><input type="radio" name="q3" value="c"> Mechanical Engineering</label>
+      </section>
+
+      <section class="card">
+        <h3>4. Which of these is a common KDAG activity?</h3>
+        <label><input type="radio" name="q4" value="a"> Hackathons</label>
+        <label><input type="radio" name="q4" value="b"> Data Talks &amp; Workshops</label>
+        <label><input type="radio" name="q4" value="c"> Sports Tournaments</label>
+      </section>
+
+      <section class="card">
+        <h3>5. KDAG belongs to which institute club system?</h3>
+        <label><input type="radio" name="q5" value="a"> Technology Students’ Gymkhana</label>
+        <label><input type="radio" name="q5" value="b"> Coding Ninjas</label>
+        <label><input type="radio" name="q5" value="c"> ACM ICPC</label>
+      </section>
+
+      <div class="card submit-card">
+        <button id="submit-btn" type="submit">Submit Quiz</button>
+      </div>
+    </form>
+
+    <div id="result" class="result"></div>
+  </main>
+
+  <!-- JS -->
+  <script src="script.js"></script>
+
+
+
+            <script>document.addEventListener("DOMContentLoaded", () => {
+  // Particles
+  particlesJS("particles-js", {
+    particles: {
+      number: { value: 80 },
+      color: { value: "#ffffff" },
+      shape: { type: "circle" },
+      opacity: { value: 0.75 },
+      size: { value: 3, random: true },
+      line_linked: {
+        enable: true,
+        distance: 140,
+        color: "#ffffff",
+        opacity: 0.65,
+        width: 1
+      },
+      move: { enable: true, speed: 2 }
+    },
+    interactivity: {
+      events: { onhover: { enable: true, mode: "grab" }, onclick: { enable: true, mode: "push" } },
+      modes: { grab: { distance: 200, line_linked: { opacity: 1 } }, push: { particles_nb: 4 } }
+    },
+    retina_detect: true
+  });
+
+  // Card animation
+  const cards = document.querySelectorAll(".card");
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add("show");
+    });
+  }, { threshold: 0.15 });
+  cards.forEach(c => io.observe(c));
+
+  // Quiz logic
+  const correct = {
+    q1: { value: "b", text: "Kharagpur Data Analytics Group" },
+    q2: { value: "a", text: "IIT Kharagpur" },
+    q3: { value: "b", text: "Data Science and Analytics" },
+    q4: { value: "b", text: "Data Talks & Workshops" },
+    q5: { value: "a", text: "Technology Students’ Gymkhana" }
+  };
+
+  const form = document.getElementById("quiz-form");
+  const resultDiv = document.getElementById("result");
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    let score = 0;
+    let total = Object.keys(correct).length;
+    let detailsHTML = "";
+
+    Object.keys(correct).forEach((qKey, i) => {
+      const right = correct[qKey].value;
+      const selected = form.querySelector(`input[name="${qKey}"]:checked`);
+      const options = form.querySelectorAll(`input[name="${qKey}"]`);
+
+      options.forEach(opt => {
+        const lbl = opt.parentElement;
+        lbl.style.color = "#fff";
+        lbl.style.fontWeight = "normal";
+      });
+
+      const rightInput = form.querySelector(`input[name="${qKey}"][value="${right}"]`);
+      if (rightInput) {
+        rightInput.parentElement.style.color = "limegreen";
+        rightInput.parentElement.style.fontWeight = "bold";
+      }
+
+      if (selected && selected.value !== right) {
+        selected.parentElement.style.color = "red";
+        selected.parentElement.style.fontWeight = "bold";
+      }
+
+      const qNum = i + 1;
+      if (selected && selected.value === right) {
+        score++;
+        detailsHTML += `<p><b>Q${qNum}:</b> ✅ Correct</p>`;
+      } else if (selected) {
+        detailsHTML += `<p><b>Q${qNum}:</b> ❌ Wrong — Correct: ${correct[qKey].text}</p>`;
+      } else {
+        detailsHTML += `<p><b>Q${qNum}:</b> ❌ Not answered — Correct: ${correct[qKey].text}</p>`;
+      }
+    });
+
+    resultDiv.innerHTML = `<h2>Quiz Results</h2><h3>Your Score: ${score}/${total}</h3>${detailsHTML}`;
+    resultDiv.style.display = "block";
+    resultDiv.scrollIntoView({ behavior: "smooth" });
+  });
+});
+</script>
+        
+    
+</body>

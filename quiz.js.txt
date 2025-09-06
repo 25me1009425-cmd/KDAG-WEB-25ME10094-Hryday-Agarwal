@@ -1,0 +1,90 @@
+document.addEventListener("DOMContentLoaded", () => {
+  // Particles
+  particlesJS("particles-js", {
+    particles: {
+      number: { value: 80 },
+      color: { value: "#ffffff" },
+      shape: { type: "circle" },
+      opacity: { value: 0.75 },
+      size: { value: 3, random: true },
+      line_linked: {
+        enable: true,
+        distance: 140,
+        color: "#ffffff",
+        opacity: 0.65,
+        width: 1
+      },
+      move: { enable: true, speed: 2 }
+    },
+    interactivity: {
+      events: { onhover: { enable: true, mode: "grab" }, onclick: { enable: true, mode: "push" } },
+      modes: { grab: { distance: 200, line_linked: { opacity: 1 } }, push: { particles_nb: 4 } }
+    },
+    retina_detect: true
+  });
+
+  // Card animation
+  const cards = document.querySelectorAll(".card");
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add("show");
+    });
+  }, { threshold: 0.15 });
+  cards.forEach(c => io.observe(c));
+
+  // Quiz logic
+  const correct = {
+    q1: { value: "b", text: "Kharagpur Data Analytics Group" },
+    q2: { value: "a", text: "IIT Kharagpur" },
+    q3: { value: "b", text: "Data Science and Analytics" },
+    q4: { value: "b", text: "Data Talks & Workshops" },
+    q5: { value: "a", text: "Technology Students’ Gymkhana" }
+  };
+
+  const form = document.getElementById("quiz-form");
+  const resultDiv = document.getElementById("result");
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    let score = 0;
+    let total = Object.keys(correct).length;
+    let detailsHTML = "";
+
+    Object.keys(correct).forEach((qKey, i) => {
+      const right = correct[qKey].value;
+      const selected = form.querySelector(`input[name="${qKey}"]:checked`);
+      const options = form.querySelectorAll(`input[name="${qKey}"]`);
+
+      options.forEach(opt => {
+        const lbl = opt.parentElement;
+        lbl.style.color = "#fff";
+        lbl.style.fontWeight = "normal";
+      });
+
+      const rightInput = form.querySelector(`input[name="${qKey}"][value="${right}"]`);
+      if (rightInput) {
+        rightInput.parentElement.style.color = "limegreen";
+        rightInput.parentElement.style.fontWeight = "bold";
+      }
+
+      if (selected && selected.value !== right) {
+        selected.parentElement.style.color = "red";
+        selected.parentElement.style.fontWeight = "bold";
+      }
+
+      const qNum = i + 1;
+      if (selected && selected.value === right) {
+        score++;
+        detailsHTML += `<p><b>Q${qNum}:</b> ✅ Correct</p>`;
+      } else if (selected) {
+        detailsHTML += `<p><b>Q${qNum}:</b> ❌ Wrong — Correct: ${correct[qKey].text}</p>`;
+      } else {
+        detailsHTML += `<p><b>Q${qNum}:</b> ❌ Not answered — Correct: ${correct[qKey].text}</p>`;
+      }
+    });
+
+    resultDiv.innerHTML = `<h2>Quiz Results</h2><h3>Your Score: ${score}/${total}</h3>${detailsHTML}`;
+    resultDiv.style.display = "block";
+    resultDiv.scrollIntoView({ behavior: "smooth" });
+  });
+});
